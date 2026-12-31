@@ -111,7 +111,17 @@ section {
 }
 
 .intro {
-  margin-top: 46px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 32px;
+}
+
+.portrait {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
 }
 
 .section-label {
@@ -261,6 +271,16 @@ footer p {
 }
 
 @media (max-width: 620px) {
+  .intro {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .portrait {
+    width: 120px;
+    height: 120px;
+  }
+
   body {
     padding: 36px 20px 30px;
   }
