@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How many new ideas can a transformer have in a row? · Brennan Dury</title>
+    <meta name="description" content="A thought experiment about learning linear algebra in context, transformer depth, and the convex hull of mathematics." />
+    <link rel="canonical" href="https://brennandury.github.io/transformer-depth.html" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="essay">
+    <nav aria-label="Site navigation">
+      <a href="/">Brennan Dury</a>
+      <a href="writing.html">Writing</a>
+    </nav>
+    <main>
+      <article>
+        <header>
+          <h1>How many new ideas can a transformer have in a row?</h1>
+          <p>On the convex hull of mathematics</p>
+          <time datetime="2026-12-31">December 31, 2026</time>
+        </header>
+
+        <p>In 2026, <a href="https://www.tobyord.com/writing/mathematics-is-more-than-proof">people observed</a> that AI systems tended to solve problems by combining human ideas instead of inventing new ideas. If that were to remain true, AIs would fill in the “convex hull of mathematics,” while humans would be needed to produce new vertices. I claim the most common formulation of this idea is false, but there is a valid weaker version that comes along with some insight into cognition. I think this way of thinking about the situation can help people understand why the convex hull model is now increasingly failing.</p>
+
+        <p>The apparently most common explanation of this is something like “AI is trained on human data, so it can only know the concepts humans know.” This formulation is false for <a href="https://www.lesswrong.com/posts/nH4c3Q9t9F3nJ7y8W/gpts-are-predictors-not-imitators">several reasons</a>, for instance:</p>
+        <ul>
+          <li>The internet includes diverse datasets that humans do not fully understand. Predicting those datasets as well as possible implies learning concepts humans do not know.</li>
+          <li>Prediction is harder than generation. You can produce text drawn from the human distribution by just typing (and not just in the trivial sense that it is definitionally human because you are a human, but in the nontrivial sense that you have the ability to produce text that looks like human text to someone else). But to predict the distribution of text induced by the entire distribution of humans and the entire distribution of text conditional on each human is a much harder task.</li>
+          <li>Consider a scientific paper that explains the experiment and then says “the result was []”. To predict [] well, <a href="https://www.dwarkesh.com/p/ilya-sutskever">one needs a model of the causal chain</a> that produced that text. Here, the causal chain was that a human began the experiment, the system evolved, and then the human wrote down the result of the system. The human did not need to predict the result and thus did not need to understand the system, but the AI does.</li>
+        </ul>
+        <p>From these examples we can see that sufficiently low prediction error on internet text implies learning concepts humans do not know.</p>
+
+        <h2>A thought experiment towards a valid version of the convex hull model.</h2>
+
+        <p>First consider a scenario from <a href="https://www.lesswrong.com/posts/9rCTjbJpZB4KzqhiQ/you-can-t-imitation-learn-how-to-continual-learn/comment/PKrq5vQfBWjNpmqvc">Steven Byrnes</a>:</p>
+        <blockquote>
+          <p>“Imagine training an LLM purely on data before linear algebra existed (or equivalently, train a new LLM from scratch while carefully filtering out anything related to or downstream of linear algebra from the training data). Then put a linear algebra textbook (or many textbooks) in the context window.</p>
+          <p>My question is: can the LLM can answer tricky questions that are not directly in those textbooks, to build on those linear algebra ideas and make further progress?</p>
+          <p>My strong prediction is: No.”</p>
+        </blockquote>
+
+        <p>I also think the answer is no for realistic pre-training, which was his main focus. I think it is less clear for the most ambitious reinforcement learning environments we have or might create. In any case, his ideas point at something useful. Here’s my presentation and view.</p>
+
+        <p>First, we share a central premise that <strong>computationally efficient learning requires adapting the geometry of your internal representations to reflect the structure of the data.</strong> So each step of learning requires at least one internal operation to manipulate this geometry. Concepts in linear algebra depend on each other, so likely many operations are needed in order.</p>
+
+        <p>Second, the standard transformer architecture passes information through the keys and values from layer <var>n</var> at token position <var>m</var> to the output of attention at layer <var>n</var> at token position <var>m</var> + 1. Consequently, the maximum serial depth of any computation through the internals of the model does not depend on the context length. A step of reading and then updating representations takes at least one layer, and probably several in practice.</p>
+
+        <p>A useful observation here is that chain of thought increases the total serial depth including the sampling step, but because the transformer does not pass information from later layers to earlier layers, except through tokens, from the perspective of the model at a later token, the previous chain of thought tokens are functionally equivalent to an extended textbook, so chain of thought adds nothing to whether there exists a string from which the model can learn linear algebra.</p>
+
+        <p>Third, the number of layers is not very high. The AI companies no longer release the number of layers, but we can take as a reference that the largest publicly known models have had <a href="https://qlabs.sh/depth/">on the order of 100 layers</a> for the last 6 years.</p>
+
+        <p>Is 100 steps enough to learn linear algebra? I think about this as a graph on sets of concepts in which <var>A</var> → <var>B</var> if <var>A</var> ⊆ <var>B</var> and every concept in <var>B</var> ∖ <var>A</var> can be learned directly from already understanding <var>A</var>, taken together. I tried to <a href="https://claude.ai/share/58806772-a650-46c9-a14a-27a8f4be9eb9">ask Claude to find the deepest node of this graph</a> for Axler’s “Linear Algebra Done Right” and return a critical path in which each idea couldn’t be learned a round earlier. Depending on how it interpreted the question, Claude produced chains of maximal length 8 to 28. Here is an example chain of length 9 from Claude:</p>
+        <ol>
+          <li>Complex numbers</li>
+          <li>Vector space</li>
+          <li>Inner product</li>
+          <li>Gram-Schmidt</li>
+          <li>Orthonormal bases exist</li>
+          <li>Real spectral theorem</li>
+          <li>Characterizations of positive operators</li>
+          <li>Unique positive square root</li>
+          <li>Uniqueness of the positive factor in the polar decomposition</li>
+        </ol>
+
+        <p>This list should not be taken too seriously, since it’s not obvious what should count as an idea and what it means to be able to learn an idea directly given your current knowledge. But I feel that in the relevant sense the number is probably between 8 and 50. So my main guess here is that there is a string and a transformer of depth 100 and say width 10000 that, in the relevant sense, does not know linear algebra, but implements an effective learning algorithm through which it learns linear algebra by reading that string. But the gap is only up to a factor of 12.5, so I also guess that there is not such a string and a transformer to learn all of known math in context.</p>
+
+        <p class="thesis">From this thought experiment we arrive at a new formulation of the convex hull model: standard LLMs only have access to concepts that they learned in training, either because humans made them apparent or because they discovered them in the data, and concepts they can develop in a small number of serial conceptual steps.</p>
+
+        <p>From my estimates, I guess that if the models make very efficient use of their layers, the number of serial steps available is enough to learn linear algebra in context, but not all of known math, given some string. How much additional serial depth would it need if it had to find the string instead of only read it? To consider its open-ended research abilities, suppose the model is allowed to use many tokens in chain of thought; its primary constraint is that it is only able to update the concepts it understands 100 times. So between updates it can execute many research projects, and if it were able to discover the next available insights in the above string, then it could learn as effectively as if it had the string in the first place.</p>
+
+        <p>A reason research could be much harder than reading, even if research execution is cheap, is that the graph above is different from the one which checks if an idea can be discovered instead of learned. It’s possible there could be a chain which is understandable on its own, but it would be hard to discover its existence without already learning about another chain. Indeed, the history of math seems full of these cases.</p>
+
+        <p>Famously, complex numbers were discovered from solving the cubic, measure theory was discovered by finding problems with Riemann integration, group theory was discovered from the permutations of roots of a polynomial, and matroids were discovered to generalize linear independence. Additionally, in everyday research, there are often several iterations between examples and theorems or proofs, which suggests that there are many chains of short length prerequisite to discovering the main line.</p>
+
+        <p>However, this gap between learning and discovery doesn’t seem to provide much of an extra cushion because while the model is limited in its serial updates, it can use different updates at different token positions. So if there is a long chain needed to discover a new field, new theorem or new proof strategy, the model can execute that chain at some token position and write down the discovery so that later token positions can start the new chain, even if the model at the future token position doesn’t gain access to the insights behind the original discovery until late layers.</p>
+
+        <h2>What now</h2>
+
+        <p>It has been rumored since September that <a href="https://www.theinformation.com/articles/secret-technique-behind-openais-astra-model-sparks-security-concerns">OpenAI is using looped transformers</a>, and Anthropic’s Model 7’s off-trend <a href="https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=20">jump in reasoning ability without chain of thought</a> suggests that Anthropic recently switched too. Looped transformers raise the serial depth bound, so they could be far better at developing new concepts in context.</p>
+
+        <p>It should be noted that shortly after the rumors spread, <a href="https://x.com/merettm/status/2095023204993490967">Jakub Pachocki claimed</a> that the depth of the computation graph for OpenAI’s then present models was within a factor of two of GPT-4. While looped transformers may create a significant increase in capabilities, they also come at a significant cost to the <a href="https://arxiv.org/abs/2507.11473">monitorability of models</a><sup><a id="ref-1" href="#note-1" aria-label="Footnote 1">1</a></sup>, so labs have mixed motivations and incentives on this issue. At least from a public perspective, it’s unclear to what extent the depth has increased since then in the AI companies.</p>
+
+        <p>So the depth may be large enough that these bounds are trivial. And on the other end, I only substantively argued here that there exists a transformer to achieve the tasks above, not that current models are one or that known training methods could tractably find one. Nonetheless, if you believe my central premise in bold, I think this thought experiment shows that there is a coherent version of the idea of a novel concept, and AI’s current ability to develop novel concepts depends on difficult to estimate facts both of the AI’s capabilities and of the landscape of mathematics.</p>
+
+        <p>I argued for the last few years that LLMs aren’t merely doing tasks they have been trained to do, because <a href="https://arxiv.org/abs/2110.09485">learning in high dimension always amounts to extrapolation</a>. I think this is still true and important, but I found myself confused about whether there is a real notion of a novel idea, since it’s all extrapolation. I think what I needed to articulate better was that some tasks can be performed by using representations you already have and some tasks require you to first execute a continual learning algorithm to develop new representations.</p>
+
+        <p>So when we discuss the convex hull model, I think more precisely the question to ask is whether or to what extent the model is using representations it already has or developing new ones in context. I think, likely in part due to the rise of the looped transformer, it increasingly seems that the frontier models are becoming effective at the latter, but to what extent is an open question.</p>
+
+        <aside id="note-1" aria-label="Footnote 1">
+          1. I think it is not a coincidence that the upwards jump in capabilities from looped transformers coincides with a downwards jump in safety. Both come from crossing the same line: from capabilities that humans could evaluate if only we could scale our oversight, to capabilities we could not readily understand even if we were looking at the right place.
+          <a href="#ref-1" aria-label="Return to text">↩</a>
+        </aside>
+      </article>
+    </main>
+    <footer><a href="writing.html">← Back to writing</a></footer>
+  </body>
+</html>
